@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HOROLOGI – Luxury Watches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<nav role="navigation" aria-label="Main navigation">
+  <div class="nav-logo" onclick="showPage('home')" aria-label="HOROLOGI Home">HOROLOGI</div>
+  <ul class="nav-links" role="menubar">
+    <li><a onclick="showPage('home')" id="nl-home" class="active-link" role="menuitem">Home</a></li>
+    <li><a onclick="showPage('listing')" id="nl-listing" role="menuitem">Collection</a></li>
+    <li><a onclick="showPage('about')" id="nl-about" role="menuitem">About</a></li>
+    <li><a onclick="requireAuth('orders')" id="nl-orders" role="menuitem">My Orders</a></li>
+    <li><a onclick="requireAuth('admin')" id="nl-admin" role="menuitem" style="color:var(--gold-dark)">Admin</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-wrap" role="search">
+      <input type="search" id="search-input" placeholder="Search watches..." aria-label="Search" oninput="handleSearch(this.value)"/>
+      <span class="si" aria-hidden="true">⌕</span>
+    </div>
+    <button class="cart-btn" onclick="showPage('cart')" aria-label="Cart">🛍️<span class="cart-badge" id="cart-badge"></span></button>
+    <div class="user-menu-wrap">
+      <button class="user-btn" onclick="toggleUserMenu()" aria-label="Account" id="user-btn-icon">👤</button>
+      <div class="user-menu" id="user-menu">
+        <div class="user-menu-header" id="um-header">
+          <p class="um-name" id="um-name">Guest</p>
+          <p class="um-email" id="um-email">Not logged in</p>
+        </div>
+        <a onclick="closeUserMenu();openAuth('login')" id="um-login-link">Sign In</a>
+        <a onclick="closeUserMenu();openAuth('register')" id="um-reg-link">Register</a>
+        <a onclick="closeUserMenu();requireAuth('orders')" id="um-orders-link" style="display:none">My Orders</a>
+        <a onclick="closeUserMenu();requireAuth('admin')" id="um-admin-link" style="display:none;color:var(--gold)">Admin Panel</a>
+        <a onclick="logout()" id="um-logout-link" class="um-logout" style="display:none">Sign Out</a>
+      </div>
+    </div>
+    <div class="hamburger" onclick="toggleMobile()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation">
+  <a onclick="showPage('home');closeMobile()">Home</a>
+  <a onclick="showPage('listing');closeMobile()">Collection</a>
+  <a onclick="showPage('about');closeMobile()">About</a>
+  <a onclick="closeMobile();requireAuth('orders')">My Orders</a>
+  <a onclick="closeMobile();showPage('cart')">Cart</a>
+</nav>
+
+<div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-label="Authentication">
+  <div class="auth-box-wrap">
+    <button class="auth-close" onclick="closeAuth()" aria-label="Close">✕</button>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchTab('login')" id="tab-login">Sign In</div>
+        <div class="auth-tab" onclick="switchTab('register')" id="tab-register">Register</div>
+      </div>
+
+      <div class="auth-form active" id="form-login">
+        <h2 class="auth-title">Welcome Back</h2>
+        <p class="auth-err" id="login-err">Invalid email or password.</p>
+        <div class="auth-field">
+          <label for="li-email">Email</label>
+          <input type="email" id="li-email" placeholder="your@email.com" autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <label for="li-pass">Password</label>
+          <input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <p style="font-size:12px;text-align:right;margin:8px 0 14px">
+  <a onclick="switchTab('reset')" style="color:var(--gold);cursor:pointer">Forgot Password?</a>
+</p>
+        <button class="btn-primary btn-full" style="margin-top:8px" onclick="doLogin()">Sign In</button>
+        <p style="font-size:11px;color:var(--gray);margin-top:20px;text-align:center">
+          Demo: <span style="color:var(--gold)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="49282d2420270921263b2625262e20672a2624">[email&#160;protected]</a></span> / <span style="color:var(--gold)">admin123</span>
+        </p>
+      </div>
+
+      <div class="auth-form" id="form-register">
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-err" id="reg-err">Email already in use.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="auth-field">
+            <label for="r-fname">First Name</label>
+            <input type="text" id="r-fname" placeholder="John" autocomplete="given-name"/>
+          </div>
+          <div class="auth-field">
+            <label for="r-lname">Last Name</label>
+            <input type="text" id="r-lname" placeholder="Doe" autocomplete="family-name"/>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="r-email">Email</label>
+          <input type="email" id="r-email" placeholder="your@email.com" autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <label for="r-pass">Password</label>
+          <input type="password" id="r-pass" placeholder="Min 6 characters" autocomplete="new-password"/>
+        </div>
+        <button class="btn-primary btn-full" style="margin-top:8px" onclick="doRegister()">Create Account</button>
+      </div>
+      <div class="auth-form" id="form-reset">
+  <h2 class="auth-title">Reset Password</h2>
+
+  <div class="auth-field">
+    <label for="rp-email">Email</label>
+    <input type="email" id="rp-email" placeholder="your@email.com"/>
+  </div>
+
+  <div class="auth-field">
+    <label for="rp-pass">New Password</label>
+    <input type="password" id="rp-pass" placeholder="Min 6 characters"/>
+  </div>
+
+  <div class="auth-field">
+  <label for="rp-confirm">Confirm Password</label>
+  <input type="password"
+         id="rp-confirm"
+         placeholder="Confirm password"/>
+  </div>
+  
+  <button
+  class="btn-primary btn-full"
+  style="margin-top:8px"
+  onclick="resetPassword()">
+  Reset Password
+  </button>
+
+  <p style="font-size:12px;text-align:center;margin-top:16px">
+    <a onclick="switchTab('login')" style="color:var(--gold);cursor:pointer">Back to Sign In</a>
+  </p>
+</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="success-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <h2 class="modal-title">Order Confirmed!</h2>
+    <p class="modal-sub">Thank you for your purchase.<br>Your timepiece will be carefully packaged<br>and shipped within 2–3 business days.</p>
+    <button class="btn-primary" onclick="closeModal('orders')">View My Orders</button>  
+  </div>
+</div>
+
+<div class="toast" id="toast" role="alert" aria-live="assertive">
+  <span class="ti" id="toast-icon">✓</span>
+  <span class="tt" id="toast-text"></span>
+</div>
+
+
+
+<main>
+
+<section class="page active" id="page-home">
+  <div class="hero" role="banner">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-content">
+      <p class="hero-eye">Fine Watchmaking Since 1842</p>
+      <h1 class="hero-h1">Time is an <em>Art</em></h1>
+      <p class="hero-sub">Discover the world's most extraordinary timepieces — each one a masterpiece of precision, heritage, and design.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('listing')">Explore Collection</button>
+        <button class="btn-outline" onclick="showPage('about')">Our Story</button>
+      </div>
+    </div>
+    <div class="hero-scroll" aria-hidden="true">Scroll</div>
+  </div>
+
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item">Rolex</span><span class="marquee-item">Patek Philippe</span>
+      <span class="marquee-item">Audemars Piguet</span><span class="marquee-item">Richard Mille</span>
+      <span class="marquee-item">Vacheron Constantin</span><span class="marquee-item">A. Lange & Söhne</span>
+      <span class="marquee-item">Jaeger-LeCoultre</span><span class="marquee-item">IWC Schaffhausen</span>
+      <span class="marquee-item">Rolex</span><span class="marquee-item">Patek Philippe</span>
+      <span class="marquee-item">Audemars Piguet</span><span class="marquee-item">Richard Mille</span>
+      <span class="marquee-item">Vacheron Constantin</span><span class="marquee-item">A. Lange & Söhne</span>
+      <span class="marquee-item">Jaeger-LeCoultre</span><span class="marquee-item">IWC Schaffhausen</span>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="cat-h">
+    <p class="sec-label">Browse by Style</p>
+    <h2 class="sec-title" id="cat-h">Our Collections</h2>
+    <div class="categories-grid">
+      <div class="cat-card" onclick="filterAndShow('Sport')" role="button" tabindex="0" aria-label="Sport Watches">
+        <div class="cat-bg cb1" id="cat-bg-sport" style="background-size:cover;background-position:center"></div>
+        <div class="cat-inner"><p class="cat-lbl">Performance</p><h3 class="cat-name">Sport Watches</h3></div>
+      </div>
+      <div class="cat-card" onclick="filterAndShow('Dress')" role="button" tabindex="0" aria-label="Dress Watches">
+        <div class="cat-bg cb2" id="cat-bg-dress" style="background-size:cover;background-position:center"></div>
+        <div class="cat-inner"><p class="cat-lbl">Elegance</p><h3 class="cat-name">Dress Watches</h3></div>
+      </div>
+      <div class="cat-card" onclick="filterAndShow('Diver')" role="button" tabindex="0" aria-label="Diver Watches">
+        <div class="cat-bg cb3" id="cat-bg-diver" style="background-size:cover;background-position:center"></div>
+        <div class="cat-inner"><p class="cat-lbl">Aquatic</p><h3 class="cat-name">Diver Watches</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="feat-h">
+    <p class="sec-label">Hand-Picked</p>
+    <h2 class="sec-title" id="feat-h">Featured Pieces</h2>
+    <div class="feat-grid" id="feat-grid"></div>
+    <div style="text-align:center;margin-top:48px">
+      <button class="btn-outline" onclick="showPage('listing')">View Full Collection</button>
+    </div>
+  </section>
+
+  <footer role="contentinfo">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">HOROLOGI</div>
+        <p class="footer-desc">Where engineering meets artistry. We curate only the finest timepieces for discerning collectors worldwide.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Collection</h4>
+        <a onclick="filterAndShow('Sport')">Sport Watches</a>
+        <a onclick="filterAndShow('Dress')">Dress Watches</a>
+        <a onclick="filterAndShow('Diver')">Diver Watches</a>
+        <a onclick="showPage('listing')">New Arrivals</a>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a>Authentication</a><a>Servicing</a><a>Insurance</a><a>Trade-In</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a onclick="showPage('about')">About Us</a><a>Contact</a><a>Privacy Policy</a><a>Terms of Service</a>
+      </div>
+    </div>
+    <div class="footer-bot">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-about" aria-label="About page">
+  <div class="about-hero">
+    <div>
+      <p class="sec-label" style="margin-bottom:20px">Our Story</p>
+      <h1>Crafting <em>Time</em><br>Since 1842</h1>
+    </div>
+  </div>
+
+  <div class="about-body">
+    <div class="about-text">
+      <h3>A Legacy of Excellence</h3>
+      <p>HOROLOGI was founded in Geneva in 1842 by master watchmaker Heinrich Müller, who believed that a watch was not merely a tool to measure time — it was a statement of who you are. Three generations later, that philosophy remains at the heart of everything we do.</p>
+      <p>We source our timepieces directly from the world's most prestigious maisons — from the halls of Patek Philippe in Geneva to the workshops of A. Lange & Söhne in Glashütte. Every watch in our collection is personally authenticated by our team of certified horologists.</p>
+      <p>Today, HOROLOGI serves collectors in over 40 countries, with flagships in Geneva, Dubai, Tokyo, and New York. Our promise is simple: when you purchase from HOROLOGI, you purchase with complete confidence.</p>
+      <div style="margin-top:36px">
+        <button class="btn-primary" onclick="showPage('listing')">Explore Collection</button>
+      </div>
+    </div>
+    <div class="about-stats">
+      <div class="stat-box"><div class="stat-num">183</div><div class="stat-lbl">Years of Heritage</div></div>
+      <div class="stat-box"><div class="stat-num">40+</div><div class="stat-lbl">Countries Served</div></div>
+      <div class="stat-box"><div class="stat-num">12K+</div><div class="stat-lbl">Happy Collectors</div></div>
+      <div class="stat-box"><div class="stat-num">100%</div><div class="stat-lbl">Authenticated</div></div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <p class="sec-label">Our Journey</p>
+    <h2 class="sec-title" style="margin-bottom:48px">Milestones</h2>
+    <div class="tl-items">
+      <div class="tl-item"><p class="tl-year">1842</p><p class="tl-text">Heinrich Müller opens the first HOROLOGI atelier in Geneva, Switzerland.</p></div>
+      <div class="tl-item"><p class="tl-year">1901</p><p class="tl-text">The second generation establishes exclusive partnerships with Patek Philippe and Vacheron Constantin.</p></div>
+      <div class="tl-item"><p class="tl-year">1965</p><p class="tl-text">HOROLOGI expands to New York and Tokyo, becoming a truly global curator of fine timepieces.</p></div>
+      <div class="tl-item"><p class="tl-year">1998</p><p class="tl-text">Launch of the HOROLOGI Authentication Certificate — the gold standard for pre-owned luxury watches.</p></div>
+      <div class="tl-item"><p class="tl-year">2015</p><p class="tl-text">Opening of our Dubai flagship, bringing Swiss watchmaking excellence to the Middle East.</p></div>
+      <div class="tl-item"><p class="tl-year">2026</p><p class="tl-text">Launch of HOROLOGI Online — bringing our curated collection to collectors worldwide.</p></div>
+    </div>
+  </div>
+
+  <div class="team-section">
+    <p class="sec-label" style="margin-top:80px">The People</p>
+    <h2 class="sec-title">Our Team</h2>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar">👨‍💼</div><h3 class="team-name">Alexander Müller</h3><p class="team-role">CEO & Head Curator</p></div>
+      <div class="team-card"><div class="team-avatar">👩‍🔬</div><h3 class="team-name">Sophie Laurent</h3><p class="team-role">Chief Horologist</p></div>
+      <div class="team-card"><div class="team-avatar">👨‍🎨</div><h3 class="team-name">Kenji Tanaka</h3><p class="team-role">Design Director</p></div>
+      <div class="team-card"><div class="team-avatar">👩‍💻</div><h3 class="team-name">Aisha Rahman</h3><p class="team-role">Head of Technology</p></div>
+    </div>
+  </div>
+
+  <footer role="contentinfo" style="margin-top:80px">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-listing" aria-label="Product Listing">
+  <header class="listing-header">
+    <p class="sec-label" id="listing-subtitle">Full Collection</p>
+    <h1>Our Watches</h1>
+  </header>
+  <div class="listing-controls" role="toolbar" aria-label="Filters">
+    <div class="filter-grp">
+      <span class="f-lbl">Category</span>
+      <button class="f-btn active" onclick="setFilter('All',this)">All</button>
+      <button class="f-btn" onclick="setFilter('Sport',this)">Sport</button>
+      <button class="f-btn" onclick="setFilter('Dress',this)">Dress</button>
+      <button class="f-btn" onclick="setFilter('Diver',this)">Diver</button>
+    </div>
+    <div class="filter-grp" style="margin-left:auto">
+      <label class="f-lbl" for="sort-sel">Sort</label>
+      <select id="sort-sel" class="f-select" onchange="renderListing()" aria-label="Sort">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </div>
+  <div class="listing-grid" id="listing-grid" role="list"></div>
+
+  <footer role="contentinfo">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-detail" aria-label="Product Detail">
+  <div class="detail-layout">
+    <div class="d-img" id="d-img"></div>
+    <div class="d-info">
+      <p class="d-brand" id="d-brand"></p>
+      <h1 class="d-name" id="d-name"></h1>
+      <p class="d-ref" id="d-ref"></p>
+      <p class="d-price" id="d-price"></p>
+      <div class="d-div"></div>
+      <p id="d-desc" style="font-size:13px;color:var(--lgray);line-height:1.9;margin-bottom:32px"></p>
+      <div class="d-specs" id="d-specs"></div>
+      <div class="d-div"></div>
+      <div class="qty-ctrl" aria-label="Quantity">
+        <button class="qty-btn" onclick="changeQty(-1)" aria-label="Decrease">−</button>
+        <div class="qty-disp" id="qty-disp" aria-live="polite">1</div>
+        <button class="qty-btn" onclick="changeQty(1)" aria-label="Increase">+</button>
+      </div>
+      <div class="d-actions">
+        <button class="btn-primary btn-full" onclick="addCurrentToCart()">Add to Cart</button>
+        <button class="btn-outline btn-full" onclick="goBack()">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <footer role="contentinfo">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-cart" aria-label="Cart">
+  <div class="cart-layout">
+    <div>
+      <h1 class="cart-title">Your Cart</h1>
+      <div id="cart-items"></div>
+    </div>
+    <div class="cart-summary" role="complementary" aria-label="Order Summary">
+      <h2 class="sm-title">Order Summary</h2>
+      <div class="sm-row"><span>Subtotal</span><span id="sm-sub">$0</span></div>
+      <div class="sm-row"><span>Shipping</span><span>Complimentary</span></div>
+      <div class="sm-row"><span>Insurance</span><span>Included</span></div>
+      <div class="sm-row total"><span>Total</span><span id="sm-total">$0</span></div>
+      <button class="btn-primary btn-full" style="margin-top:24px" onclick="goCheckout()">Proceed to Checkout</button>
+      <button class="btn-outline btn-full" style="margin-top:12px" onclick="showPage('listing')">Continue Shopping</button>
+    </div>
+  </div>
+
+  <footer role="contentinfo">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-checkout" aria-label="Checkout">
+  <div class="co-layout">
+    <div>
+      <h1 class="co-title">Checkout</h1>
+      <div class="form-sec">
+        <h2 class="form-sec-title">Shipping Information</h2>
+        <div class="fg">
+          <div class="ff"><label for="c-fn">First Name</label><input type="text" id="c-fn" placeholder="John" autocomplete="given-name"/></div>
+          <div class="ff"><label for="c-ln">Last Name</label><input type="text" id="c-ln" placeholder="Doe" autocomplete="family-name"/></div>
+        </div>
+        <div class="fg full"><div class="ff"><label for="c-em">Email</label><input type="email" id="c-em" placeholder="john@example.com" autocomplete="email"/></div></div>
+        <div class="fg full"><div class="ff"><label for="c-ad">Street Address</label><input type="text" id="c-ad" placeholder="123 Main St" autocomplete="street-address"/></div></div>
+        <div class="fg">
+          <div class="ff"><label for="c-ct">City</label><input type="text" id="c-ct" placeholder="Cairo" autocomplete="address-level2"/></div>
+          <div class="ff"><label for="c-zp">ZIP Code</label><input type="text" id="c-zp" placeholder="12345" maxlength="5" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')" autocomplete="postal-code"/></div>
+        </div>
+        <div class="fg full">
+          <div class="ff">
+            <label for="c-co">Country</label>
+            <select id="c-co" autocomplete="country">
+              <option>Egypt</option><option>United States</option><option>United Kingdom</option>
+              <option>United Arab Emirates</option><option>Saudi Arabia</option>
+              <option>Germany</option><option>France</option><option>Japan</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-sec">
+        <h2 class="form-sec-title">Payment Method</h2>
+        <div class="pay-opts" role="radiogroup" aria-label="Payment method">
+          <div class="pay-opt active" onclick="selPay(this)" role="radio" aria-checked="true" tabindex="0">💳 Credit Card</div>
+          <div class="pay-opt" onclick="selPay(this)" role="radio" aria-checked="false" tabindex="0">💳 Pay with Stripe</div>
+          <div class="pay-opt" onclick="selPay(this)" role="radio" aria-checked="false" tabindex="0">💰 Cash on Delivery</div>
+        </div>
+        <div class="fg" id="card-fields">
+          <div class="ff"><label for="c-cn">Card Number</label><input type="text" id="c-cn" placeholder="•••• •••• •••• ••••" maxlength="19" autocomplete="cc-number"/></div>
+          <div class="ff"><label for="c-ch">Cardholder Name</label><input type="text" id="c-ch" placeholder="John Doe" autocomplete="cc-name"/></div>
+        </div>
+        <div class="fg" id="card-fields-2">
+          <div class="ff"><label for="c-ex">Expiry</label><input type="text" id="c-ex" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp"/></div>
+          <div class="ff"><label for="c-cv">CVV</label><input type="text" id="c-cv" placeholder="123" maxlength="3" inputmode="numeric"  oninput="this.value=this.value.replace(/\D/g,'')" autocomplete="cc-csc"/></div>
+        </div>
+      </div>
+      <button class="btn-primary btn-full" onclick="placeOrder()" style="font-size:12px;letter-spacing:3px">Place Order</button>
+    </div>
+
+    <div class="order-panel" role="complementary" aria-label="Order Review">
+      <h2 class="op-title">Order Review</h2>
+      <div id="co-items"></div>
+      <div class="order-tots">
+        <div class="sm-row"><span>Subtotal</span><span id="co-sub">$0</span></div>
+        <div class="sm-row"><span>Shipping</span><span>Complimentary</span></div>
+        <div class="sm-row total"><span>Total</span><span id="co-total">$0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer role="contentinfo">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-orders" aria-label="My Orders">
+  <div class="orders-wrap">
+    <p class="sec-label">Account</p>
+    <h1 class="orders-title">My Orders</h1>
+    <div id="orders-list"></div>
+  </div>
+
+  <footer role="contentinfo">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-admin" aria-label="Admin Panel">
+  <div class="admin-wrap">
+    <p class="sec-label">Management</p>
+    <h1 class="admin-title">Admin Panel</h1>
+    <p class="admin-sub">Manage products, view inventory and order statistics.</p>
+
+    <div class="admin-stats-row">
+      <div class="admin-stat"><div class="as-num" id="adm-prod-count">0</div><div class="as-lbl">Total Products</div></div>
+      <div class="admin-stat"><div class="as-num" id="adm-order-count">0</div><div class="as-lbl">Total Orders</div></div>
+      <div class="admin-stat"><div class="as-num" id="adm-revenue">$0</div><div class="as-lbl">Total Revenue</div></div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-panel">
+        <h2 class="admin-panel-title">Product Inventory</h2>
+        <div id="admin-prod-list"></div>
+      </div>
+      <div class="admin-panel">
+        <h2 class="admin-panel-title">Add New Product</h2>
+        <div class="admin-form">
+          <div class="fg full" style="margin-top:0">
+            <div class="ff"><label>Brand</label><input type="text" id="np-brand" placeholder="e.g. Rolex"/></div>
+          </div>
+          <div class="fg full">
+            <div class="ff"><label>Model Name</label><input type="text" id="np-name" placeholder="e.g. Submariner"/></div>
+          </div>
+          <div class="fg">
+            <div class="ff"><label>Price (USD)</label><input type="number" id="np-price" placeholder="14200"/></div>
+            <div class="ff">
+              <label>Category</label>
+              <select id="np-cat" class="f-select" style="padding:12px 16px;width:100%">
+                <option>Sport</option><option>Dress</option><option>Diver</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg full">
+            <div class="ff"><label>Reference</label><input type="text" id="np-ref" placeholder="Ref. 126610LN"/></div>
+          </div>
+          <div class="fg full">
+            <div class="ff"><label>Photo</label><input type="text" id="np-img" placeholder="URL to product image"/></div>
+          </div>
+          <div class="fg full">
+            <div class="ff"><label>Description</label><input type="text" id="np-desc" placeholder="Short description..."/></div>
+          </div>
+          <button class="btn-primary btn-full" style="margin-top:20px" onclick="addProduct()">Add Product</button>
+        </div>
+      </div>
+    </div>
+    <div class="admin-panel" style="margin-top:32px">
+  <h2 class="admin-panel-title">Manage Users</h2>
+  <div id="admin-users-list"></div>
+</div>
+
+<div class="admin-panel" style="margin-top:32px">
+  <h2 class="admin-panel-title">Manage Orders</h2>
+  <div id="admin-orders-list"></div>
+</div>
+  </div>
+
+  <footer role="contentinfo">
+    <div class="footer-bot" style="border-top:1px solid rgba(255,255,255,.05);padding-top:24px;margin-top:0">
+      <span class="footer-copy">© 2026 HOROLOGI. All rights reserved.</span>
+      <span class="footer-copy">Crafted with ♥ for timekeeping excellence</span>
+    </div>
+  </footer>
+</section>
+
+<section class="page" id="page-order-success" aria-label="Order Confirmation">
+  <div class="orders-wrap" style="text-align:center">
+    <div class="modal-icon" style="margin:auto">✅</div>
+
+    <h1 class="orders-title">Payment Successful</h1>
+
+    <p style="color:var(--gray);font-size:16px;margin-top:10px">
+      Thank you for your purchase. Your order has been confirmed.
+    </p>
+
+    <div class="order-card" style="margin-top:40px;text-align:left">
+      <div class="order-card-header">
+        <div>
+          <p class="order-id" id="success-order-id">Order Confirmed</p>
+          <p style="font-size:13px;font-weight:500;margin-top:4px" id="success-order-items">Items purchased</p>
+        </div>
+        <span class="order-status status-processing">Processing</span>
+      </div>
+
+      <div class="order-total-row">
+        <span class="otr-label">Order Total</span>
+        <span class="otr-val" id="success-order-total">$0</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:16px;justify-content:center;margin-top:32px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="showPage('orders')">View My Orders</button>
+      <button class="btn-outline" onclick="showPage('listing')">Continue Shopping</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
